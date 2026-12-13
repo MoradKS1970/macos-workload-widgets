@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Medium widgets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.wm{width:360px;height:170px;box-sizing:border-box;border-radius:22px;padding:14px 16px;background:var(--card);box-shadow:0 0 0 .5px var(--edge),0 8px 24px var(--shadow);display:flex;flex-direction:column;gap:10px;color:var(--fg)}
+.cap{font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--fg2);text-transform:uppercase}
+.big{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sub{font-size:11px;line-height:14px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.dot{width:7px;height:7px;border-radius:4px;display:inline-block;flex:none}
+.bar{display:flex;gap:1px;height:5px;border-radius:3px;overflow:hidden;background:var(--track)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="width: 884px; min-height: 760px; box-sizing: border-box; padding: 44px; background: #F2F2F4; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Medium widgets</h1>
+<p style="margin: 0; font-size: 14px; color: #6E6E73">Left: the four loads at a glance. Right: the same machine read by user. Sample values.</p>
+</div>
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div style="border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; background: {{t.wall}}; --card: {{t.card}}; --edge: {{t.edge}}; --shadow: {{t.shadow}}; --fg: {{t.fg}}; --fg2: {{t.fg2}}; --track: {{t.track}}">
+<div style="font-size: 13px; font-weight: 600; color: {{t.wallText}}">{{t.name}}</div>
+<div style="display: flex; gap: 20px">
+
+<div class="wm">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 13px; font-weight: 600">Mac mini</span>
+<span class="sub">up 12d 4h · 22:05</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; flex: 1">
+<sc-for list="{{t.cols}}" as="c" hint-placeholder-count="4">
+<div style="display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div class="cap">{{c.label}}</div>
+<div class="big" style="font-size: 21px; line-height: 24px; white-space: nowrap">{{c.value}}<span style="font-size: 12px; color: var(--fg2)">{{c.unit}}</span></div>
+<div class="bar"><sc-for list="{{c.segs}}" as="g" hint-placeholder-count="3"><div style="width: {{g.w}}; background: {{g.c}}"></div></sc-for></div>
+<div style="flex: 1; display: flex; align-items: flex-end; gap: 2px; min-height: 26px">
+<sc-for list="{{c.spark}}" as="s" hint-placeholder-count="10"><div style="flex: 1; border-radius: 1.5px; height: {{s.h}}; background: {{s.c}}"></div></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div class="wm" style="gap: 8px">
+<div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 0.8fr; gap: 8px; align-items: center" class="cap">
+<span>By user</span><span class="num">CPU</span><span class="num">Mem</span><span class="num">Disk</span><span class="num">Procs</span>
+</div>
+<sc-for list="{{t.users}}" as="u" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr 0.8fr; gap: 8px; align-items: center; font-size: 13px">
+<span style="display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap"><span class="dot" style="background: {{u.c}}"></span>{{u.name}}</span>
+<span class="num big">{{u.cpu}}</span><span class="num">{{u.mem}}</span><span class="num">{{u.disk}}</span><span class="num" style="color: var(--fg2)">{{u.procs}}</span>
+</div>
+<div class="bar" style="height: 4px"><div style="width: {{u.cpuW}}; background: {{u.c}}"></div></div>
+</div>
+</sc-for>
+</div>
+
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":884,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = { name: 'Light appearance', wall: '#D5DEE9', wallText: '#3A4250', card: '#FFFFFF', edge: 'rgba(0,0,0,0.08)', shadow: 'rgba(30,40,60,0.10)', fg: '#1D1D1F', fg2: '#6E6E73', track: '#E8E8ED', you: '#007AFF', bot: '#FF9500', sys: '#AEAEB2', disk: '#5856D6', down: '#0FA3B1' };
+    const dark = { name: 'Dark appearance', wall: '#16181D', wallText: '#C7CBD3', card: '#232326', edge: 'rgba(255,255,255,0.10)', shadow: 'rgba(0,0,0,0.45)', fg: '#F5F5F7', fg2: '#A1A1A6', track: '#3A3A3E', you: '#0A84FF', bot: '#FF9F0A', sys: '#7C7C80', disk: '#7D7AFF', down: '#40C8E0' };
+    const sp = (arr, c) => arr.map((x) => ({ h: x + '%', c }));
+    const themes = [light, dark].map((t) => {
+      const split = (a, b, c) => [{ w: a + '%', c: t.bot }, { w: b + '%', c: t.you }, { w: c + '%', c: t.sys }];
+      return {
+        ...t,
+        cols: [
+          { label: 'CPU', value: '72', unit: '%', segs: split(41, 22, 9), spark: sp([40, 55, 48, 62, 70, 66, 80, 74, 69, 72], t.bot) },
+          { label: 'Memory', value: '23.4', unit: 'GB', segs: split(34, 28, 11), spark: sp([60, 62, 63, 65, 68, 70, 71, 72, 73, 73], t.you) },
+          { label: 'Disk', value: '412', unit: 'GB', segs: [{ w: '59%', c: t.disk }], spark: sp([20, 35, 80, 60, 30, 25, 70, 90, 50, 40], t.disk) },
+          { label: 'Net ↓', value: '48', unit: 'MB/s', segs: [{ w: '38%', c: t.down }], spark: sp([22, 30, 45, 60, 52, 70, 85, 64, 78, 82], t.down) }
+        ],
+        users: [
+          { name: 'Harness', c: t.bot, cpu: '41%', cpuW: '41%', mem: '10.9 GB', disk: '20 MB/s', procs: '312' },
+          { name: 'Morad', c: t.you, cpu: '22%', cpuW: '22%', mem: '9.0 GB', disk: '4 MB/s', procs: '187' },
+          { name: 'System', c: t.sys, cpu: '9%', cpuW: '9%', mem: '3.5 GB', disk: '7 MB/s', procs: '401' }
+        ]
+      };
+    });
+    return { themes };
+  }
+}
+</script>
+</body>
+</html>

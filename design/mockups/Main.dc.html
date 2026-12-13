@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Small widgets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.wd{width:170px;height:170px;box-sizing:border-box;border-radius:22px;padding:14px;background:var(--card);box-shadow:0 0 0 .5px var(--edge),0 8px 24px var(--shadow);display:flex;flex-direction:column;gap:8px;color:var(--fg)}
+.cap{font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--fg2);text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+.big{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sub{font-size:11px;line-height:14px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.dot{width:7px;height:7px;border-radius:4px;display:inline-block;flex:none}
+.bar{display:flex;gap:1px;height:7px;border-radius:4px;overflow:hidden;background:var(--track)}
+.you{background:var(--you)}.bot{background:var(--bot)}.sys{background:var(--sys)}
+.row{display:flex;align-items:center;gap:6px}
+</style>
+</helmet>
+<div style="width: 1080px; min-height: 760px; box-sizing: border-box; padding: 44px; background: #F2F2F4; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Small widgets</h1>
+<p style="margin: 0; font-size: 14px; color: #6E6E73">One metric each, split by user. Blue is you, orange is the agent harness, grey is system. Sample values.</p>
+</div>
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div style="border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; background: {{t.wall}}; --card: {{t.card}}; --edge: {{t.edge}}; --shadow: {{t.shadow}}; --fg: {{t.fg}}; --fg2: {{t.fg2}}; --track: {{t.track}}; --you: {{t.you}}; --bot: {{t.bot}}; --sys: {{t.sys}}">
+<div style="font-size: 13px; font-weight: 600; color: {{t.wallText}}">{{t.name}}</div>
+<div style="display: flex; gap: 20px">
+
+<div class="wd">
+<div class="cap"><span>CPU</span><span style="font-weight: 500; text-transform: none">14 cores</span></div>
+<div style="display: flex; align-items: center; gap: 12px; flex: 1">
+<div style="position: relative; width: 76px; height: 76px; flex: none">
+<svg width="76" height="76" viewBox="0 0 76 76" aria-hidden="true"><g transform="rotate(-90 38 38)"><circle cx="38" cy="38" r="32" fill="none" stroke="{{t.track}}" stroke-width="9"></circle><circle cx="38" cy="38" r="32" fill="none" stroke="{{t.you}}" stroke-width="9" stroke-dasharray="42.2 201.1"></circle><circle cx="38" cy="38" r="32" fill="none" stroke="{{t.bot}}" stroke-width="9" stroke-dasharray="80.4 201.1" stroke-dashoffset="-44.2"></circle><circle cx="38" cy="38" r="32" fill="none" stroke="{{t.sys}}" stroke-width="9" stroke-dasharray="16.1 201.1" stroke-dashoffset="-126.6"></circle></g></svg>
+<div class="big" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px">72%</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 5px">
+<div class="row sub"><span class="dot you"></span>22%</div>
+<div class="row sub"><span class="dot bot"></span>41%</div>
+<div class="row sub"><span class="dot sys"></span>9%</div>
+</div>
+</div>
+<div class="sub">Load 6.1 · 5.8 · 4.9</div>
+</div>
+
+<div class="wd">
+<div class="cap"><span>Memory</span><span class="row" style="font-weight: 500; text-transform: none"><span class="dot" style="background: {{t.ok}}"></span>Normal</span></div>
+<div class="big" style="font-size: 30px; line-height: 34px">23.4<span style="font-size: 15px; color: var(--fg2)"> / 32 GB</span></div>
+<div class="bar"><div class="you" style="width: 28%"></div><div class="bot" style="width: 34%"></div><div class="sys" style="width: 11%"></div></div>
+<div style="flex: 1"></div>
+<div class="sub">Compressed 3.1 GB</div>
+<div class="sub">Swap 1.2 GB</div>
+</div>
+
+<div class="wd">
+<div class="cap"><span>Disk</span><span style="font-weight: 500; text-transform: none">Macintosh HD</span></div>
+<div class="big" style="font-size: 30px; line-height: 34px">412<span style="font-size: 15px; color: var(--fg2)"> GB free</span></div>
+<div class="bar"><div style="width: 59%; background: {{t.disk}}"></div></div>
+<div style="flex: 1"></div>
+<div class="sub">R 84 · W 31 MB/s</div>
+<div class="bar" style="height: 5px"><div class="you" style="width: 12%"></div><div class="bot" style="width: 66%"></div><div class="sys" style="width: 22%"></div></div>
+</div>
+
+<div class="wd">
+<div class="cap"><span>Network</span><span style="font-weight: 500; text-transform: none">en0</span></div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div class="big" style="font-size: 22px; line-height: 26px"><span style="color: {{t.down}}">↓</span> 48.2<span style="font-size: 13px; color: var(--fg2)"> MB/s</span></div>
+<div class="big" style="font-size: 22px; line-height: 26px"><span style="color: {{t.up}}">↑</span> 3.1<span style="font-size: 13px; color: var(--fg2)"> MB/s</span></div>
+</div>
+<div style="flex: 1; display: flex; align-items: flex-end; gap: 3px">
+<sc-for list="{{t.spark}}" as="s" hint-placeholder-count="16"><div style="flex: 1; border-radius: 2px; height: {{s.h}}; background: {{s.c}}"></div></sc-for>
+</div>
+<div class="sub">Last 15 min</div>
+</div>
+
+<div class="wd">
+<div class="cap"><span>Who’s busy</span><span style="font-weight: 500; text-transform: none">CPU</span></div>
+<div style="display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center">
+<div style="display: flex; flex-direction: column; gap: 4px"><div class="row" style="font-size: 12px; justify-content: space-between"><span class="row"><span class="dot bot"></span>Harness</span><span class="big">41%</span></div><div class="bar" style="height: 5px"><div class="bot" style="width: 41%"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div class="row" style="font-size: 12px; justify-content: space-between"><span class="row"><span class="dot you"></span>Morad</span><span class="big">22%</span></div><div class="bar" style="height: 5px"><div class="you" style="width: 22%"></div></div></div>
+<div style="display: flex; flex-direction: column; gap: 4px"><div class="row" style="font-size: 12px; justify-content: space-between"><span class="row"><span class="dot sys"></span>System</span><span class="big">9%</span></div><div class="bar" style="height: 5px"><div class="sys" style="width: 9%"></div></div></div>
+</div>
+</div>
+
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1080,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = { name: 'Light appearance', wall: '#D5DEE9', wallText: '#3A4250', card: '#FFFFFF', edge: 'rgba(0,0,0,0.08)', shadow: 'rgba(30,40,60,0.10)', fg: '#1D1D1F', fg2: '#6E6E73', track: '#E8E8ED', you: '#007AFF', bot: '#FF9500', sys: '#AEAEB2', ok: '#34C759', disk: '#5856D6', down: '#0FA3B1', up: '#AF52DE' };
+    const dark = { name: 'Dark appearance', wall: '#16181D', wallText: '#C7CBD3', card: '#232326', edge: 'rgba(255,255,255,0.10)', shadow: 'rgba(0,0,0,0.45)', fg: '#F5F5F7', fg2: '#A1A1A6', track: '#3A3A3E', you: '#0A84FF', bot: '#FF9F0A', sys: '#7C7C80', ok: '#30D158', disk: '#7D7AFF', down: '#40C8E0', up: '#BF5AF2' };
+    const v = [22, 30, 28, 45, 60, 52, 38, 70, 85, 64, 50, 72, 90, 78, 66, 82];
+    const themes = [light, dark].map((t) => ({ ...t, spark: v.map((x) => ({ h: x + '%', c: t.down })) }));
+    return { themes };
+  }
+}
+</script>
+</body>
+</html>

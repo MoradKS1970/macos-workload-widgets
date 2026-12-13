@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Per-user breakdown</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.w{width:360px;box-sizing:border-box;border-radius:22px;padding:14px 16px;background:var(--card);box-shadow:0 0 0 .5px var(--edge),0 8px 24px var(--shadow);display:flex;flex-direction:column;gap:9px;color:var(--fg)}
+.cap{font-size:11px;font-weight:600;letter-spacing:.03em;color:var(--fg2);text-transform:uppercase}
+.big{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.sub{font-size:11px;line-height:14px;color:var(--fg2);font-variant-numeric:tabular-nums}
+.dot{width:8px;height:8px;border-radius:4px;display:inline-block;flex:none}
+.sp{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tag{font-size:10px;line-height:13px;padding:1px 6px;border-radius:5px;background:var(--track);color:var(--fg2);white-space:nowrap}
+.fld{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+.fld select{font:inherit;font-size:12px;color:inherit;background:var(--tile);border:0;border-radius:6px;padding:3px 8px;min-width:120px}
+</style>
+</helmet>
+<div style="width: 884px; min-height: 1200px; box-sizing: border-box; padding: 44px; background: #F2F2F4; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #1D1D1F; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -0.01em">Per-user breakdown</h1>
+<p style="margin: 0; font-size: 14px; color: #6E6E73">Large: every session side by side. Medium: one user pinned (here the harness). Right-click › Edit Widget picks the user and metric. Sample values.</p>
+</div>
+<sc-for list="{{themes}}" as="t" hint-placeholder-count="2">
+<div style="border-radius: 18px; padding: 24px 28px; display: flex; flex-direction: column; gap: 14px; background: {{t.wall}}; --card: {{t.card}}; --edge: {{t.edge}}; --shadow: {{t.shadow}}; --fg: {{t.fg}}; --fg2: {{t.fg2}}; --track: {{t.track}}; --tile: {{t.tile}}">
+<div style="font-size: 13px; font-weight: 600; color: {{t.wallText}}">{{t.name}}</div>
+<div style="display: flex; gap: 20px; align-items: flex-start">
+
+<div class="w" style="height: 380px">
+<div class="sp"><span style="font-size: 13px; font-weight: 600">Sessions</span><span class="sub">3 users · 22:05</span></div>
+<sc-for list="{{t.users}}" as="u" hint-placeholder-count="3">
+<div style="background: var(--tile); border-radius: 14px; padding: 9px 11px; display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600"><span class="dot" style="background: {{u.c}}"></span>{{u.name}}<span style="flex: 1"></span><span class="tag">{{u.kind}}</span></div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<div style="display: flex; flex-direction: column"><span class="sub">CPU</span><span class="big" style="font-size: 16px; line-height: 20px">{{u.cpu}}</span></div>
+<div style="display: flex; flex-direction: column"><span class="sub">Memory</span><span class="big" style="font-size: 16px; line-height: 20px">{{u.mem}}</span></div>
+<div style="display: flex; flex-direction: column"><span class="sub">Disk I/O</span><span class="big" style="font-size: 16px; line-height: 20px">{{u.disk}}</span></div>
+<div style="display: flex; flex-direction: column"><span class="sub">Procs</span><span class="big" style="font-size: 16px; line-height: 20px">{{u.procs}}</span></div>
+</div>
+<div style="height: 16px; display: flex; align-items: flex-end; gap: 2px">
+<sc-for list="{{u.spark}}" as="s" hint-placeholder-count="30"><div style="flex: 1; border-radius: 1px; height: {{s.h}}; background: {{s.c}}"></div></sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 20px">
+<div class="w" style="height: 170px">
+<div class="sp"><span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600"><span class="dot" style="background: {{t.bot}}"></span>Harness</span><span class="sub">claude-ci · 22:05</span></div>
+<div style="display: flex; gap: 16px; flex: 1">
+<div style="display: flex; flex-direction: column; gap: 2px; width: 120px">
+<span class="big" style="font-size: 32px; line-height: 36px">41%</span><span class="sub">of all CPU</span>
+<span class="big" style="font-size: 18px; line-height: 22px; margin-top: 6px">10.9 GB</span><span class="sub">memory</span>
+</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 7px; justify-content: center; font-size: 12px">
+<div class="sp"><span>Agent sessions</span><span class="big">3</span></div>
+<div class="sp"><span>Build processes</span><span class="big">2</span></div>
+<div class="sp"><span>Oldest build</span><span class="big">6m 12s</span></div>
+<div class="sp"><span>Container VMs</span><span class="big">1</span></div>
+</div>
+</div>
+</div>
+<div class="w" style="height: 190px; gap: 10px">
+<div style="font-size: 13px; font-weight: 600">Edit widget</div>
+<label class="fld">User<select><option>Harness (claude-ci)</option><option>Morad</option><option>System</option><option>All users</option></select></label>
+<label class="fld">Primary metric<select><option>CPU</option><option>Memory</option><option>Disk I/O</option></select></label>
+<label class="fld">History<select><option>15 minutes</option><option>1 hour</option></select></label>
+<label class="fld">Show harness counters<select><option>On</option><option>Off</option></select></label>
+</div>
+</div>
+
+</div>
+</div>
+</sc-for>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":884,"height":1200}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = { name: 'Light appearance', wall: '#D5DEE9', wallText: '#3A4250', card: '#FFFFFF', tile: '#F2F2F5', edge: 'rgba(0,0,0,0.10)', shadow: 'rgba(30,40,60,0.10)', fg: '#1D1D1F', fg2: '#6E6E73', track: '#E3E3E8', you: '#007AFF', bot: '#FF9500', sys: '#AEAEB2' };
+    const dark = { name: 'Dark appearance', wall: '#16181D', wallText: '#C7CBD3', card: '#232326', tile: '#2E2E32', edge: 'rgba(255,255,255,0.12)', shadow: 'rgba(0,0,0,0.45)', fg: '#F5F5F7', fg2: '#A1A1A6', track: '#3E3E43', you: '#0A84FF', bot: '#FF9F0A', sys: '#7C7C80' };
+    const wave = (base, amp, ph) => Array.from({ length: 30 }, (_, i) => Math.max(8, Math.min(100, Math.round(base + amp * Math.sin(i / 3 + ph) + (i % 4) * 3))));
+    const sp = (arr, c) => arr.map((x) => ({ h: x + '%', c }));
+    const themes = [light, dark].map((t) => ({
+      ...t,
+      users: [
+        { name: 'Harness', kind: 'Headless · claude-ci', c: t.bot, cpu: '41%', mem: '10.9 GB', disk: '20 MB/s', procs: '312', spark: sp(wave(60, 30, 0), t.bot) },
+        { name: 'Morad', kind: 'Console', c: t.you, cpu: '22%', mem: '9.0 GB', disk: '4 MB/s', procs: '187', spark: sp(wave(35, 18, 1.5), t.you) },
+        { name: 'System', kind: 'root + daemons', c: t.sys, cpu: '9%', mem: '3.5 GB', disk: '7 MB/s', procs: '401', spark: sp(wave(18, 8, 3), t.sys) }
+      ]
+    }));
+    return { themes };
+  }
+}
+</script>
+</body>
+</html>
