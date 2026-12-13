@@ -11,11 +11,11 @@ enum SystemInfo {
         return Int(size == 4 ? Int64(Int32(truncatingIfNeeded: value)) : value)
     }
 
-    static func sysctlValue<T>(_ name: String, as type: T.Type, initial: T) -> T? {
+    static func sysctlValue<T: BitwiseCopyable>(_ name: String, as type: T.Type, initial: T) -> T? {
         var value = initial
         var size = MemoryLayout<T>.size
-        guard sysctlbyname(name, &value, &size, nil, 0) == 0 else { return nil }
-        return value
+        let rc = withUnsafeMutableBytes(of: &value) { sysctlbyname(name, $0.baseAddress, &size, nil, 0) }
+        return rc == 0 ? value : nil
     }
 
     static func bootTime() -> Date? {
