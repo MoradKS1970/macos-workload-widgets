@@ -240,6 +240,8 @@ struct WidgetHeader: View {
 struct NoDataView: View {
     let title: String
     var compact = false
+    /// The app wrote data this widget build can't read: an old copy of the widgets is still in use.
+    var versionMismatch = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 6 : 8) {
@@ -247,8 +249,11 @@ struct NoDataView: View {
             Spacer()
             Image(systemName: "gauge.with.dots.needle.33percent")
                 .font(.system(size: compact ? 22 : 28)).foregroundStyle(.secondary)
-            Text("Waiting for data").font(.system(size: compact ? 13 : 15, weight: .semibold))
-            Text(compact
+            Text(versionMismatch ? "Widget out of date" : "Waiting for data")
+                .font(.system(size: compact ? 13 : 15, weight: .semibold))
+            Text(versionMismatch
+                 ? (compact ? "Run scripts/register-widgets.sh." : "An older copy of the widgets is still registered. Run scripts/register-widgets.sh in the project folder, or remove and re-add this widget.")
+                 : compact
                  ? "Open Workload Monitor in the menu bar."
                  : "Open Workload Monitor from the menu bar and install the collector. The widget updates once the app has written its first sample.")
                 .font(.system(size: compact ? 11 : 12))

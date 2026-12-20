@@ -72,6 +72,7 @@ What will need the paid account later:
 
 - **Popover says "Collector not reachable"**: check `DaemonManager` status in the popover. `launchctl print system/com.moradks.WorkloadMonitor.Collector` shows the job; the collector logs to `/Library/Logs/WorkloadCollector.log` (`scripts/collector-dev.sh log`).
 - **"Waiting for approval"**: System Settings > General > Login Items & Extensions.
+- **Widgets show no data after an update**: run `make doctor` (read-only checks). Usually an older copy of the widget extension is still registered (from an Xcode Debug build or an earlier build folder) and can't read the new snapshot format; the widget then says *Widget out of date*. `make install` now fixes this by running `scripts/register-widgets.sh`, which unregisters other copies and restarts the widget host. If it persists, remove the widget and add it again.
 - **Widgets show "Waiting for data"**: the popover shows an orange note if the App Group is unavailable (signing). Otherwise check that `~/Library/Group Containers/<TEAMID>.com.moradks.WorkloadMonitor/snapshot.json` is being updated.
 - **Widgets update only every few minutes**: WidgetKit rate-limits reloads. The CPU chart still covers the full 15 minutes because the history travels in the snapshot; the popover is the live view.
 - **Check the bundle and signatures**: `make verify`.

@@ -24,6 +24,8 @@ struct SnapshotEntry: TimelineEntry {
     let date: Date
     /// Nil when the menu bar app has not written anything yet (or the App Group is unavailable).
     let snapshot: WidgetSnapshot?
+    /// A snapshot exists but is from a different version of the app.
+    var versionMismatch = false
 }
 
 /// Reads the snapshot the menu bar app writes to the App Group. The app also asks WidgetKit to reload
@@ -41,7 +43,10 @@ struct SnapshotProvider: TimelineProvider {
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let now = Date()
-        let entry = SnapshotEntry(date: now, snapshot: SnapshotStore.appGroup()?.read())
+        let store = SnapshotStore.appGroup()
+        let snapshot = store?.read()
+        let entry = SnapshotEntry(date: now, snapshot: snapshot,
+                                  versionMismatch: snapshot == nil && (store?.hasUnreadableFile ?? false))
         completion(Timeline(entries: [entry], policy: .after(now.addingTimeInterval(5 * 60))))
     }
 }
@@ -70,7 +75,7 @@ private func snapshotConfiguration<V: View>(
             if let snapshot = entry.snapshot {
                 content(snapshot, entry.date)
             } else {
-                NoDataView(title: name, compact: family == .systemSmall)
+                NoDataView(title: name, compact: family == .systemSmall, versionMismatch: entry.versionMismatch)
             }
         }
     }

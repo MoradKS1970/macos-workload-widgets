@@ -46,4 +46,10 @@ public struct SnapshotStore: Sendable {
               snapshot.schemaVersion == WidgetSnapshot.currentSchemaVersion else { return nil }
         return snapshot
     }
+
+    /// True when a snapshot file exists but this build can't read it: the app and the widget
+    /// extension come from different versions (an old copy of the extension is still registered).
+    public var hasUnreadableFile: Bool {
+        FileManager.default.fileExists(atPath: fileURL.path) && read() == nil
+    }
 }

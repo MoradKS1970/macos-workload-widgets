@@ -5,6 +5,7 @@
 #   make install     build Release and copy WorkloadMonitor.app to /Applications
 #   make test        run the WorkloadKit unit tests
 #   make verify      check the built app bundle layout and signatures
+#   make doctor      print checks for "widgets show no data"
 
 PROJECT  := WorkloadWidgets.xcodeproj
 SCHEME   := WorkloadMonitor
@@ -13,7 +14,7 @@ APP_DBG  := $(DERIVED)/Build/Products/Debug/WorkloadMonitor.app
 APP_REL  := $(DERIVED)/Build/Products/Release/WorkloadMonitor.app
 XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS' -derivedDataPath $(DERIVED)
 
-.PHONY: project build adhoc release install test verify clean
+.PHONY: project build adhoc release install test verify doctor clean
 
 project:
 	@command -v xcodegen >/dev/null || { echo "XcodeGen missing: brew install xcodegen"; exit 1; }
@@ -32,6 +33,7 @@ install: release
 	@if pgrep -x WorkloadMonitor >/dev/null; then osascript -e 'quit app "WorkloadMonitor"' || pkill -x WorkloadMonitor; sleep 1; fi
 	rm -rf /Applications/WorkloadMonitor.app
 	cp -R "$(APP_REL)" /Applications/
+	scripts/register-widgets.sh
 	open /Applications/WorkloadMonitor.app
 
 test:
@@ -39,6 +41,9 @@ test:
 
 verify:
 	scripts/verify-bundle.sh "$(if $(wildcard $(APP_REL)),$(APP_REL),$(APP_DBG))"
+
+doctor:
+	scripts/doctor.sh
 
 clean:
 	rm -rf build $(PROJECT)
