@@ -21,6 +21,7 @@ XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platf
 
 project:
 	@command -v xcodegen >/dev/null || { echo "XcodeGen missing: brew install xcodegen"; exit 1; }
+	@xcode-select -p | grep -q '\.app/' || { echo "xcode-select points to the Command Line Tools; run: sudo xcode-select -s /Applications/Xcode.app"; exit 1; }
 	xcodegen generate
 
 build: project
@@ -36,6 +37,7 @@ install: release
 	@if pgrep -x WorkloadMonitor >/dev/null; then osascript -e 'quit app "WorkloadMonitor"' || pkill -x WorkloadMonitor; sleep 1; fi
 	rm -rf /Applications/WorkloadMonitor.app
 	cp -R "$(APP_REL)" /Applications/
+	touch /Applications/WorkloadMonitor.app
 	scripts/register-widgets.sh
 	open /Applications/WorkloadMonitor.app
 

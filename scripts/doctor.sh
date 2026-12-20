@@ -13,6 +13,7 @@ section "Installed app"
 if [ -d "$APP" ]; then
   /usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Contents/Info.plist" 2>/dev/null | sed 's/^/version /'
   stat -f 'modified %Sm' "$APP/Contents/MacOS/WorkloadMonitor"
+  echo "icon: CFBundleIconName=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP/Contents/Info.plist" 2>/dev/null || echo '<missing>') | $(ls "$APP/Contents/Resources" | tr '\n' ' ')"
   group=$(/usr/libexec/PlistBuddy -c 'Print :WMAppGroupIdentifier' "$APP/Contents/Info.plist" 2>/dev/null)
   echo "App Group in Info.plist: ${group:-<missing>}"
   for code in "$APP" "$APP/Contents/PlugIns/WorkloadWidgets.appex"; do
@@ -23,6 +24,12 @@ if [ -d "$APP" ]; then
 else
   echo "MISSING: $APP"
 fi
+
+section "Tools"
+xcode-select -p
+xcodebuild -version 2>/dev/null | head -1
+xcodegen --version 2>/dev/null
+sw_vers -productVersion
 
 section "Running app processes"
 pgrep -fl WorkloadMonitor.app/Contents/MacOS/WorkloadMonitor || echo "WorkloadMonitor is NOT running"

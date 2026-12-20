@@ -27,8 +27,12 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode
-        run: xcodebuild -version
+      - name: Select newest Xcode
+        # Xcode 26 or later compiles the Icon Composer icon (App/AppIcon.icon); older ones skip it.
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          [ -n "$newest" ] && sudo xcode-select -s "$newest"
+          xcodebuild -version
       - name: Install XcodeGen
         run: command -v xcodegen || brew install xcodegen
       - name: Generate project
