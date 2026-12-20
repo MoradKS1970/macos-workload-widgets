@@ -23,12 +23,13 @@ jobs:
 
   # Full app, collector and widget extension, unsigned (CI has no signing identity).
   macos:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - name: Select newest Xcode
-        # Xcode 26 or later compiles the Icon Composer icon (App/AppIcon.icon); older ones skip it.
+        # Xcode 26 or later compiles the Icon Composer icon (App/AppIcon.icon). Its asset tool needs
+        # macOS 26 itself: on a macos-15 runner it crashes, hence the macos-26 image.
         run: |
           newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
           [ -n "$newest" ] && sudo xcode-select -s "$newest"
