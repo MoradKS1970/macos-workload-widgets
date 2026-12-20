@@ -1,0 +1,60 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Shared logic, fast and cheap on Linux.
+  workloadkit-linux:
+    runs-on: ubuntu-latest
+    container: swift:6.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test WorkloadKit
+        working-directory: WorkloadKit
+        run: swift test
+
+  # Full app, collector and widget extension, unsigned (CI has no signing identity).
+  macos:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        # Xcode 26 or later compiles the Icon Composer icon (App/AppIcon.icon). Its asset tool needs
+        # macOS 26 itself: on a macos-15 runner it crashes, hence the macos-26 image.
+        run: |
+          newest=$(ls -d /Applications/Xcode_*.app 2>/dev/null | grep -v -i beta | sort -V | tail -1)
+          [ -n "$newest" ] && sudo xcode-select -s "$newest"
+          xcodebuild -version
+      - name: Install XcodeGen
+        run: command -v xcodegen || brew install xcodegen
+      - name: Generate project
+        run: xcodegen generate
+      - name: Build
+        run: |
+          set -o pipefail
+          mkdir -p build
+          xcodebuild -project WorkloadWidgets.xcodeproj -scheme WorkloadMonitor \
+            -destination 'platform=macOS' -configuration Debug -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tee build/xcodebuild.log | grep -E '(error|warning):|BUILD (SUCCEEDED|FAILED)' || true
+          grep -q 'BUILD SUCCEEDED' build/xcodebuild.log
+      - name: Check bundle layout
+        run: scripts/verify-bundle.sh build/DerivedData/Build/Products/Debug/WorkloadMonitor.app --unsigned
+      - name: Show failing build steps
+        if: failure()
+        run: |
+          grep -n -A30 -E '^(CompileAssetCatalog|CompileSwift|Ld |CodeSign)' build/xcodebuild.log | grep -v -E '^\S*-\s+(export|cd) ' | grep -i -B2 -A12 -E 'error|warning|fail' | head -150 || true
+      - name: Upload build log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: build/xcodebuild.log

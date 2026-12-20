@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  launchd job for the root collector, registered by the menu bar app with
+  SMAppService.daemon(plistName:). Xcode copies it to
+  WorkloadMonitor.app/Contents/Library/LaunchDaemons/. BundleProgram is relative to the app bundle.
+  launchd starts the collector on demand when the app connects to the Mach service.
+-->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.moradks.WorkloadMonitor.Collector</string>
+	<key>BundleProgram</key>
+	<string>Contents/MacOS/WorkloadCollector</string>
+	<key>MachServices</key>
+	<dict>
+		<key>com.moradks.WorkloadMonitor.Collector</key>
+		<true/>
+	</dict>
+	<key>AssociatedBundleIdentifiers</key>
+	<array>
+		<string>com.moradks.WorkloadMonitor</string>
+	</array>
+	<key>ProcessType</key>
+	<string>Adaptive</string>
+	<key>StandardOutPath</key>
+	<string>/Library/Logs/WorkloadCollector.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Library/Logs/WorkloadCollector.log</string>
+</dict>
+</plist>

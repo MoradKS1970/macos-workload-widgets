@@ -1,0 +1,19 @@
+// Signing for local builds. See docs/building.md.
+//
+// Put your own values in Config/Signing.local.xcconfig (git-ignored), e.g.
+//     WM_DEVELOPMENT_TEAM = ABCDE12345
+// Your Team ID is in Xcode > Settings > Accounts (a free "Personal Team" works for local use),
+// or run:  security find-identity -v -p codesigning   and look at the "(ABCDE12345)" part.
+//
+// Manual signing with the "Apple Development" certificate needs no provisioning profile on macOS,
+// because nothing here uses a restricted entitlement (the App Group is team-prefixed).
+
+WM_DEVELOPMENT_TEAM =
+WM_CODE_SIGN_STYLE = Manual
+WM_CODE_SIGN_IDENTITY = Apple Development
+
+#include? "Signing.local.xcconfig"
+
+// App Group shared by the app and the widget extension. On macOS a team-prefixed group
+// ("ABCDE12345.com.moradks.WorkloadMonitor") works without registering it with Apple.
+WM_APP_GROUP = $(TeamIdentifierPrefix)com.moradks.WorkloadMonitor

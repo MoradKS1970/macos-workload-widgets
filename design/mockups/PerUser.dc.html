@@ -51,7 +51,7 @@ body{margin:0}
 
 <div style="display: flex; flex-direction: column; gap: 20px">
 <div class="w" style="height: 170px">
-<div class="sp"><span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600"><span class="dot" style="background: {{t.bot}}"></span>Harness</span><span class="sub">claude-ci · 22:05</span></div>
+<div class="sp"><span style="display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600"><span class="dot" style="background: {{t.bot}}"></span>Harness</span><span class="sub">agent · 22:05</span></div>
 <div style="display: flex; gap: 16px; flex: 1">
 <div style="display: flex; flex-direction: column; gap: 2px; width: 120px">
 <span class="big" style="font-size: 32px; line-height: 36px">41%</span><span class="sub">of all CPU</span>
@@ -67,7 +67,7 @@ body{margin:0}
 </div>
 <div class="w" style="height: 190px; gap: 10px">
 <div style="font-size: 13px; font-weight: 600">Edit widget</div>
-<label class="fld">User<select><option>Harness (claude-ci)</option><option>Morad</option><option>System</option><option>All users</option></select></label>
+<label class="fld">User<select><option>Harness (agent)</option><option>Alex</option><option>System</option><option>All users</option></select></label>
 <label class="fld">Primary metric<select><option>CPU</option><option>Memory</option><option>Disk I/O</option></select></label>
 <label class="fld">History<select><option>15 minutes</option><option>1 hour</option></select></label>
 <label class="fld">Show harness counters<select><option>On</option><option>Off</option></select></label>
@@ -89,8 +89,8 @@ class Component extends DCLogic {
     const themes = [light, dark].map((t) => ({
       ...t,
       users: [
-        { name: 'Harness', kind: 'Headless · claude-ci', c: t.bot, cpu: '41%', mem: '10.9 GB', disk: '20 MB/s', procs: '312', spark: sp(wave(60, 30, 0), t.bot) },
-        { name: 'Morad', kind: 'Console', c: t.you, cpu: '22%', mem: '9.0 GB', disk: '4 MB/s', procs: '187', spark: sp(wave(35, 18, 1.5), t.you) },
+        { name: 'Harness', kind: 'Headless · agent', c: t.bot, cpu: '41%', mem: '10.9 GB', disk: '20 MB/s', procs: '312', spark: sp(wave(60, 30, 0), t.bot) },
+        { name: 'Alex', kind: 'Console', c: t.you, cpu: '22%', mem: '9.0 GB', disk: '4 MB/s', procs: '187', spark: sp(wave(35, 18, 1.5), t.you) },
         { name: 'System', kind: 'root + daemons', c: t.sys, cpu: '9%', mem: '3.5 GB', disk: '7 MB/s', procs: '401', spark: sp(wave(18, 8, 3), t.sys) }
       ]
     }));

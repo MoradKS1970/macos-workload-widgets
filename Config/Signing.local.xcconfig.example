@@ -1,0 +1,7 @@
+// Copy to Config/Signing.local.xcconfig (git-ignored) and fill in your Team ID.
+WM_DEVELOPMENT_TEAM = ABCDE12345
+
+// Ad-hoc ("Sign to Run Locally") instead, with no Apple ID at all. The collector and the menu bar
+// app work; the widgets probably won't get data, because the App Group needs a team. See docs/building.md.
+// WM_DEVELOPMENT_TEAM =
+// WM_CODE_SIGN_IDENTITY = -
