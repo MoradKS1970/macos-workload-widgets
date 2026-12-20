@@ -33,7 +33,7 @@ struct MediumOverviewView: View {
                        segments: users.map { (fraction: snapshot.cpu.byUser[$0], color: Palette.color($0)) },
                        spark: snapshot.downsampledHistory(10) { $0.cpuTotal }, sparkMax: 1,
                        color: .orange)
-                column("Memory", Format.memory(m.used).replacingOccurrences(of: " GB", with: ""), "GB",
+                column("Memory", Format.memoryGB(m.used), "GB",
                        segments: users.map { (fraction: m.byUser[$0] / memTotal, color: Palette.color($0)) },
                        spark: snapshot.downsampledHistory(10) { $0.memoryUsed }, sparkMax: memTotal,
                        color: .blue)

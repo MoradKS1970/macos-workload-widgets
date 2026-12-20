@@ -97,7 +97,8 @@ final class Monitor: ObservableObject {
             lastError = nil
             let console = getuid()
             if harnessUserName.isEmpty {
-                let found = UserClassifier.detectHarnessUIDs(sample.processes, consoleUID: console, rules: rules)
+                let found = UserClassifier.detectHarnessUIDs(sample.processes, consoleUID: console, rules: rules,
+                                                             accountName: { Monitor.accountName(for: $0) })
                 if !found.isSubset(of: detectedHarnessUIDs) {
                     detectedHarnessUIDs.formUnion(found)
                     UserDefaults.standard.set(detectedHarnessUIDs.map { Int($0) }, forKey: Self.detectedHarnessKey)
@@ -159,6 +160,12 @@ final class Monitor: ObservableObject {
         let gecos = pw.pointee.pw_gecos.map { String(cString: $0) } ?? ""
         let first = gecos.split(separator: " ").first.map(String.init) ?? ""
         return first.isEmpty ? short : first
+    }
+
+    /// Short account name ("harness").
+    nonisolated static func accountName(for uid: UInt32) -> String? {
+        guard let pw = getpwuid(uid) else { return nil }
+        return String(cString: pw.pointee.pw_name)
     }
 
     /// First name of the user running the app ("Morad").

@@ -39,7 +39,7 @@ jobs:
           mkdir -p build
           xcodebuild -project WorkloadWidgets.xcodeproj -scheme WorkloadMonitor \
             -destination 'platform=macOS' -configuration Debug -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO build | tee build/xcodebuild.log | grep -E '(error|warning):|BUILD (SUCCEEDED|FAILED)' || true
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=${{ github.run_number }} build | tee build/xcodebuild.log | grep -E '(error|warning):|BUILD (SUCCEEDED|FAILED)' || true
           grep -q 'BUILD SUCCEEDED' build/xcodebuild.log
       - name: Check bundle layout
         run: scripts/verify-bundle.sh build/DerivedData/Build/Products/Debug/WorkloadMonitor.app --unsigned

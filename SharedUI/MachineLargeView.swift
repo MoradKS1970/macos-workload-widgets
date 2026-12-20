@@ -71,7 +71,7 @@ struct MachineLargeView: View {
             }
             SegmentBar(segments: users.map { (fraction: m.byUser[$0] / total, color: Palette.color($0)) })
             HStack {
-                SubText("\(Format.memory(m.used).replacingOccurrences(of: " GB", with: "")) of \(Format.memoryTotal(m.total)) used")
+                SubText("\(Format.memoryGB(m.used)) of \(Format.memoryTotal(m.total)) used")
                 Spacer()
                 SubText("Swap \(Format.memory(m.swapUsed))")
             }

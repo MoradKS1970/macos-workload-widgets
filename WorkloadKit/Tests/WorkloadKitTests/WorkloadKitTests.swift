@@ -22,6 +22,12 @@ final class UserTests: XCTestCase {
     func testHarnessDetection() {
         let p = procs([(501, "claude"), (502, "claude"), (503, "Safari"), (0, "claude")])
         XCTAssertEqual(UserClassifier.detectHarnessUIDs(p, consoleUID: 501, rules: .default), [502])
+        let idle = procs([(501, "Finder"), (504, "zsh"), (503, "Safari")])
+        XCTAssertEqual(UserClassifier.detectHarnessUIDs(idle, consoleUID: 501, rules: .default,
+                                                        accountName: { $0 == 504 ? "harness" : "guest" }), [504])
+        XCTAssertTrue(UserClassifier.looksLikeHarness("ci-runner"))
+        XCTAssertFalse(UserClassifier.looksLikeHarness("morad"))
+        XCTAssertFalse(UserClassifier.looksLikeHarness("Administrator"))
     }
 
     func testScaling() {
@@ -166,6 +172,8 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.percent(0.724), "72%")
         XCTAssertEqual(Format.processCPU(2.12), "212%")
         XCTAssertEqual(Format.memory(23.4 * 1_073_741_824), "23.4 GB")
+        XCTAssertEqual(Format.memory(Double(512 * 1_048_576)), "512 MB")
+        XCTAssertEqual(Format.memoryGB(UInt64(19.4 * 1_073_741_824)), "19.4")
         XCTAssertEqual(Format.memoryTotal(34_359_738_368), "32 GB")
         XCTAssertEqual(Format.diskSize(1_000_000_000_000), "1 TB")
         XCTAssertEqual(Format.diskSize(412_000_000_000), "412 GB")

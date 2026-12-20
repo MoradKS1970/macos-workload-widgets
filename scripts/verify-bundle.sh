@@ -16,6 +16,14 @@ check Contents/MacOS/WorkloadCollector
 check Contents/Library/LaunchDaemons/com.moradks.WorkloadMonitor.Collector.plist
 check Contents/PlugIns/WorkloadWidgets.appex
 check Contents/PlugIns/WorkloadWidgets.appex/Contents/MacOS/WorkloadWidgets
+check Contents/Resources/Assets.car
+check Contents/Resources/AppIcon.icns
+
+icon=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP/Contents/Info.plist" 2>/dev/null)
+[ "$icon" = "AppIcon" ] && echo "ok    CFBundleIconName AppIcon" || { echo "BAD   CFBundleIconName '${icon}'"; fail=1; }
+for plist in "$APP/Contents/Info.plist" "$APP/Contents/PlugIns/WorkloadWidgets.appex/Contents/Info.plist"; do
+  echo "info  $(basename "$(dirname "$(dirname "$plist")")") version $(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$plist") ($(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$plist"))"
+done
 
 plist="$APP/Contents/Library/LaunchDaemons/com.moradks.WorkloadMonitor.Collector.plist"
 if [ -e "$plist" ]; then

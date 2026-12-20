@@ -28,5 +28,6 @@ pluginkit -e use -i "$ID" 2>/dev/null || true
 
 # Restart the widget host so it loads the new extension (it starts again by itself).
 killall chronod 2>/dev/null || true
+killall NotificationCenter 2>/dev/null || true   # hosts the desktop widgets and the gallery
 echo "Registered: $APPEX"
 pluginkit -mAvvv -i "$ID" 2>/dev/null | grep -E 'Path|Version' | sed 's/^ */  /'

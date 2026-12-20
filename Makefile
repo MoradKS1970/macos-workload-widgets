@@ -12,7 +12,10 @@ SCHEME   := WorkloadMonitor
 DERIVED  := build/DerivedData
 APP_DBG  := $(DERIVED)/Build/Products/Debug/WorkloadMonitor.app
 APP_REL  := $(DERIVED)/Build/Products/Release/WorkloadMonitor.app
-XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS' -derivedDataPath $(DERIVED)
+# A new build number every build: WidgetKit caches the widget list per extension version, so
+# without it new widgets (and the icon) don't show up in the gallery after an update.
+BUILD_NO := $(shell date +%Y%m%d%H%M)
+XCB      := xcodebuild -project $(PROJECT) -scheme $(SCHEME) -destination 'platform=macOS' -derivedDataPath $(DERIVED) CURRENT_PROJECT_VERSION=$(BUILD_NO)
 
 .PHONY: project build adhoc release install test verify doctor clean
 

@@ -20,7 +20,7 @@ struct ActivityLargeView: View {
                 Caption("Top processes")
                 Spacer()
                 Caption("CPU").frame(width: 38, alignment: .trailing)
-                Caption("Mem").frame(width: 46, alignment: .trailing)
+                Caption("Mem").frame(width: 54, alignment: .trailing)
             }
             .padding(.top, 4)
             VStack(spacing: 4) {
@@ -64,7 +64,7 @@ struct ActivityLargeView: View {
             Text(p.name).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
             Text(Format.processCPU(p.cpu)).frame(width: 38, alignment: .trailing)
-            Text(Format.memory(p.memory)).foregroundStyle(.secondary).frame(width: 46, alignment: .trailing)
+            Text(Format.memory(p.memory)).foregroundStyle(.secondary).lineLimit(1).frame(width: 54, alignment: .trailing)
         }
         .font(.system(size: 12))
         .monospacedDigit()

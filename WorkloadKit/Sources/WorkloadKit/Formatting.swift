@@ -18,11 +18,18 @@ public enum Format {
         "\(Int((max(cores, 0) * 100).rounded()))%"
     }
 
-    /// Memory in GiB with one decimal: "23.4 GB". Below 1 GiB: "0.4 GB".
+    /// Memory: "23.4 GB"; below 1 GiB in MB: "512 MB".
     public static func memory(_ bytes: Double) -> String {
-        let gib = bytes / 1_073_741_824
-        return String(format: "%.1f GB", gib)
+        if bytes < 1_073_741_824 { return "\(Int((max(bytes, 0) / 1_048_576).rounded())) MB" }
+        return "\(memoryGB(bytes)) GB"
     }
+
+    /// GiB with one decimal, without the unit: "23.4".
+    public static func memoryGB(_ bytes: Double) -> String {
+        String(format: "%.1f", max(bytes, 0) / 1_073_741_824)
+    }
+
+    public static func memoryGB(_ bytes: UInt64) -> String { memoryGB(Double(bytes)) }
 
     public static func memory(_ bytes: UInt64) -> String { memory(Double(bytes)) }
 

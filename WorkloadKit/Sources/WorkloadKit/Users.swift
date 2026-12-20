@@ -74,9 +74,23 @@ public struct UserClassifier: Sendable {
     /// Login accounts other than the console user that run an agent process: the harness, when it
     /// is not picked in Settings. The app remembers what it finds, so the colour stays orange while
     /// no agent happens to run.
-    public static func detectHarnessUIDs(_ processes: [ProcessStats], consoleUID: UInt32, rules: HarnessRules) -> Set<UInt32> {
-        Set(processes.filter { $0.uid != consoleUID && isHumanUID($0.uid) && HarnessRules.matches($0, rules.agentPatterns) }
-            .map(\.uid))
+    public static func detectHarnessUIDs(_ processes: [ProcessStats], consoleUID: UInt32, rules: HarnessRules,
+                                         accountName: (UInt32) -> String? = { _ in nil }) -> Set<UInt32> {
+        var result = Set<UInt32>()
+        var checked = Set<UInt32>()
+        for p in processes where p.uid != consoleUID && isHumanUID(p.uid) {
+            if HarnessRules.matches(p, rules.agentPatterns) { result.insert(p.uid) }
+            if checked.insert(p.uid).inserted, let name = accountName(p.uid), looksLikeHarness(name) {
+                result.insert(p.uid)
+            }
+        }
+        return result
+    }
+
+    /// Account names that are clearly an agent or CI account: "harness", "claude", "agent", "ci", "_ci-runner", ...
+    public static func looksLikeHarness(_ accountName: String) -> Bool {
+        let words = accountName.lowercased().split(whereSeparator: { !$0.isLetter })
+        return words.contains { ["harness", "claude", "agent", "agents", "ci", "bot", "runner", "builder"].contains(String($0)) }
     }
 
     /// Group for every login account in the sample; everything else is `UserGroup.system`.

@@ -87,7 +87,7 @@ struct SmallMemoryView: View {
         let m = snapshot.memory
         VStack(alignment: .leading, spacing: 8) {
             SmallHeader(title: "Memory", trailing: m.pressure.rawValue.capitalized, dot: Palette.pressure(m.pressure))
-            (Text(Format.memory(m.used).replacingOccurrences(of: " GB", with: ""))
+            (Text(Format.memoryGB(m.used))
                 + Text(" / \(Format.memoryTotal(m.total))").font(.system(size: 15, weight: .semibold, design: .rounded))
                     .foregroundColor(.secondary))
                 .bigNumber(30)
