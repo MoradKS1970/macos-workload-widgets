@@ -18,6 +18,7 @@ check Contents/PlugIns/WorkloadWidgets.appex
 check Contents/PlugIns/WorkloadWidgets.appex/Contents/MacOS/WorkloadWidgets
 check Contents/Resources/Assets.car
 check Contents/Resources/AppIcon.icns
+check Contents/PlugIns/WorkloadWidgets.appex/Contents/Resources/Assets.car
 
 icon=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconName' "$APP/Contents/Info.plist" 2>/dev/null)
 [ "$icon" = "AppIcon" ] && echo "ok    CFBundleIconName AppIcon" || { echo "BAD   CFBundleIconName '${icon}'"; fail=1; }
