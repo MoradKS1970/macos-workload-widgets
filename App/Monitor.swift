@@ -152,7 +152,7 @@ final class Monitor: ObservableObject {
         }
     }
 
-    /// Display name for a login account: the first word of the full name ("Morad", "Guest"),
+    /// Display name for a login account: the first word of the full name ("Alex", "Guest"),
     /// or the short name. The harness is labelled "Harness" by the views.
     nonisolated static func displayName(for uid: UInt32) -> String {
         guard let pw = getpwuid(uid) else { return "uid \(uid)" }
@@ -168,7 +168,7 @@ final class Monitor: ObservableObject {
         return String(cString: pw.pointee.pw_name)
     }
 
-    /// First name of the user running the app ("Morad").
+    /// First name of the user running the app ("Alex").
     nonisolated static func consoleUserLabel() -> String {
         displayName(for: getuid())
     }

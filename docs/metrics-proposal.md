@@ -1,9 +1,9 @@
 # What to monitor: proposal
 
-Target: Mac mini, macOS 27.2.1, one console user (Morad), one headless user running the Claude agentic harness for Signatum CI, plus system/root.
+Target: a Mac (built and tested on a Mac mini with macOS 26+) with one console user, an optional headless account that runs an agent harness or CI jobs, any other login accounts, plus system/root.
 Collector: root LaunchDaemon sampling every 1–2 s, served over XPC to a menu bar host app, which writes snapshots and a rolling history to an App Group for WidgetKit.
 
-Every metric below is attributed to one of three buckets wherever macOS allows it: **Morad**, **Harness**, **System** (root, `_`-prefixed service accounts, kernel). Same three colours everywhere: blue, orange, grey.
+Every metric below is attributed to one of three buckets wherever macOS allows it: **you** (the console user), **Harness**, **System** (root, `_`-prefixed service accounts, kernel). Same three colours everywhere: blue, orange, grey.
 
 ## Priority 1: MVP (all feasible from a root daemon with public or long-stable APIs)
 

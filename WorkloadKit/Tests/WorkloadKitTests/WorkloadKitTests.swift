@@ -26,7 +26,7 @@ final class UserTests: XCTestCase {
         XCTAssertEqual(UserClassifier.detectHarnessUIDs(idle, consoleUID: 501, rules: .default,
                                                         accountName: { $0 == 504 ? "harness" : "guest" }), [504])
         XCTAssertTrue(UserClassifier.looksLikeHarness("ci-runner"))
-        XCTAssertFalse(UserClassifier.looksLikeHarness("morad"))
+        XCTAssertFalse(UserClassifier.looksLikeHarness("alex"))
         XCTAssertFalse(UserClassifier.looksLikeHarness("Administrator"))
     }
 
@@ -81,7 +81,7 @@ final class AggregatorTests: XCTestCase {
             ProcessStats(pid: 20, ppid: 1, uid: 502, name: "claude", cpu: 0.1, memory: 1),
             ProcessStats(pid: 21, ppid: 20, uid: 502, name: "claude", cpu: 0.1, memory: 1),  // child, not a new session
             ProcessStats(pid: 22, ppid: 1, uid: 502, name: "node", detail: "claude", cpu: 0.1, memory: 1),
-            ProcessStats(pid: 23, ppid: 1, uid: 501, name: "claude", cpu: 0.1, memory: 1),   // Morad's own, not harness
+            ProcessStats(pid: 23, ppid: 1, uid: 501, name: "claude", cpu: 0.1, memory: 1),   // the console user's own, not harness
             ProcessStats(pid: 24, ppid: 1, uid: 503, name: "claude", cpu: 0.1, memory: 1),   // guest, not harness
             ProcessStats(pid: 30, ppid: 20, uid: 502, name: "xcodebuild", cpu: 0.1, memory: 1, startTime: start),
             ProcessStats(pid: 31, ppid: 30, uid: 502, name: "swift-build", cpu: 0.1, memory: 1),

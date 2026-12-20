@@ -174,7 +174,7 @@ struct Sparkline: View {
     }
 }
 
-/// Legend entries "● Harness 41  ● Morad 22 …".
+/// Legend entries "● Harness 41  ● Alex 22 …".
 struct UserLegend: View {
     let users: [UserGroup]
     let values: UserValues

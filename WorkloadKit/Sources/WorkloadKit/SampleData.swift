@@ -2,13 +2,13 @@ import Foundation
 
 /// The sample values from the design mockups, for widget placeholders, the gallery preview and SwiftUI previews.
 public enum SampleData {
-    public static let morad = UserGroup(id: "uid:501", uid: 501, name: "Morad", kind: .console)
+    public static let you = UserGroup(id: "uid:501", uid: 501, name: "Alex", kind: .console)
     public static let harness = UserGroup(id: "uid:502", uid: 502, name: "Harness", kind: .harness)
     public static let guest = UserGroup(id: "uid:503", uid: 503, name: "Guest", kind: .other, colorSlot: 0)
 
     /// - Parameter withGuest: adds a third login account, to preview the one-colour-per-user layout.
     public static func snapshot(at now: Date = Date(), withGuest: Bool = false) -> WidgetSnapshot {
-        let h = harness.id, m = morad.id, s = UserGroup.systemID, g = guest.id
+        let h = harness.id, m = you.id, s = UserGroup.systemID, g = guest.id
         let harnessCPU: [Double] = [10, 12, 14, 20, 26, 30, 28, 22, 18, 24, 32, 36, 34, 30, 26, 22, 20, 28, 34, 38, 36, 30, 26, 24, 28, 32, 30, 26, 24, 24]
         let userCPU: [Double] = [8, 9, 10, 8, 7, 9, 12, 14, 12, 10, 8, 9, 10, 12, 14, 13, 11, 9, 8, 10, 12, 13, 12, 11, 10, 12, 13, 14, 13, 13]
         let net: [Double] = [22, 30, 45, 60, 52, 70, 85, 64, 78, 82]
@@ -27,10 +27,10 @@ public enum SampleData {
         var mem = UserValues([h: 0.34 * 32 * gb, m: 0.28 * 32 * gb, s: 0.11 * 32 * gb])
         var io = UserValues([h: 20e6, m: 4e6, s: 7e6])
         var procs = UserValues([h: 312, m: 187, s: 401])
-        var users = [harness, morad, UserGroup.system]
+        var users = [harness, you, UserGroup.system]
         if withGuest {
             cpuNow[g] = 0.04; mem[g] = 1.5 * gb; io[g] = 1e6; procs[g] = 96
-            users = [harness, morad, guest, UserGroup.system]
+            users = [harness, you, guest, UserGroup.system]
         }
         return WidgetSnapshot(
             sampledAt: now,

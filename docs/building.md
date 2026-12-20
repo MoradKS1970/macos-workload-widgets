@@ -1,4 +1,4 @@
-# Building and running on the Mac mini
+# Building and running
 
 Widgets (all from the approved mockups):
 
@@ -16,7 +16,7 @@ The per-user designs (Sessions, Pinned user) come next.
 |---|---|---|
 | `WorkloadCollector` | command-line tool, root LaunchDaemon | Samples CPU ticks, memory, disk, network, GPU, thermal state, `powermetrics` power, and every process (`proc_pid_rusage`) on demand, at most once a second. Serves JSON over a read-only XPC Mach service. Exits after 5 idle minutes; launchd starts it again on the next request. |
 | `WorkloadMonitor.app` | menu bar app (`LSUIElement`) | Polls the collector every 2 s, sums processes by user (you, harness, system), keeps 15 min of CPU history, writes `snapshot.json` to the App Group every 10 s and asks WidgetKit to reload about once a minute. The menu bar popover shows both large layouts live. Registers the collector with `SMAppService`. |
-| `WorkloadWidgets.appex` | WidgetKit extension | Draws the two large widgets from `snapshot.json`. |
+| `WorkloadWidgets.appex` | WidgetKit extension | Draws the large, medium and small widgets from `snapshot.json`. |
 | `WorkloadKit` | local Swift package | Shared model, per-user aggregation, CPU history, formatting. Unit-tested, also on Linux. |
 
 Bundle layout that `SMAppService` needs (checked by `make verify` and CI):
@@ -29,7 +29,7 @@ WorkloadMonitor.app/Contents/PlugIns/WorkloadWidgets.appex
 
 ## Prerequisites
 
-- Xcode 16 or later (Swift 5 language mode, deployment target macOS 14).
+- Xcode 26 or later (the app icon is an Icon Composer `.icon`; Swift 5 language mode, deployment target macOS 14).
 - Full Xcode selected (`sudo xcode-select -s /Applications/Xcode.app`), not only the Command Line Tools.
 - XcodeGen 2.45.1 or later: `brew install xcodegen`. The Xcode project is generated from `project.yml` and not committed.
 - An Apple ID added in Xcode > Settings > Accounts. The free **Personal Team** is enough for local use. In the same pane, Manage Certificates > + > *Apple Development* if you don't have that certificate yet.
@@ -65,7 +65,7 @@ Signing is manual (`Apple Development` certificate, no provisioning profile), be
 
 What will need the paid account later:
 
-- **Developer ID signing and notarization**, to run the app on another Mac or hand it to someone without Gatekeeper warnings. Builds signed by a Personal Team only run on Macs where that Apple ID's certificate is trusted (this Mac).
+- **Developer ID signing and notarization**, to run the app on another Mac or hand it to someone without Gatekeeper warnings. Builds signed by a Personal Team only run on Macs where that Apple ID's certificate is trusted (your own Mac).
 - Personal Team signing has tighter limits than a paid team (shorter-lived certificates and profiles). If the app or widget stops launching after a while, rebuild with `make install`.
 - A `group.`-style App Group or iCloud sync, if we ever want them (not needed now).
 
