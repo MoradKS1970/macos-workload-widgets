@@ -48,6 +48,10 @@ struct MenuView: View {
         }
         .padding(12)
         .frame(width: 368)
+        .onChange(of: monitor.collectorState) { _, _ in
+            // Drop a stale install error once the collector is approved and running.
+            if DaemonManager.status == .enabled { installError = nil }
+        }
     }
 
     @ViewBuilder private var status: some View {
@@ -59,7 +63,7 @@ struct MenuView: View {
             if let error = monitor.lastError {
                 Text(error).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            if let installError {
+            if let installError, DaemonManager.status != .enabled {
                 Text(installError).font(.caption).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
             }
             if !monitor.storeAvailable {
@@ -73,7 +77,10 @@ struct MenuView: View {
                         try DaemonManager.register()
                         installError = nil
                     } catch {
-                        installError = "Install failed: \(error.localizedDescription)"
+                        // register() throws "Operation not permitted" when macOS wants the admin's
+                        // approval first; the approval button below covers that case.
+                        installError = DaemonManager.status == .requiresApproval
+                            ? nil : "Install failed: \(error.localizedDescription)"
                     }
                     monitor.tick()
                 }
