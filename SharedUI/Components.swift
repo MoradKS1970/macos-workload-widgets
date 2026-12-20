@@ -162,10 +162,11 @@ struct Sparkline: View {
         GeometryReader { geo in
             HStack(alignment: .bottom, spacing: 2) {
                 ForEach(Array(values.enumerated()), id: \.offset) { _, v in
-                    let h = v.map { geo.size.height * min(max($0 / top, 0), 1) } ?? 0
+                    let fraction: Double = v.map { min(max($0 / top, 0), 1) } ?? 0
+                    let h: CGFloat = v == nil ? 0 : max(geo.size.height * CGFloat(fraction), 1)
                     RoundedRectangle(cornerRadius: 1.5)
                         .fill(color.opacity(v == nil ? 0 : 1))
-                        .frame(height: max(h, v == nil ? 0 : 1))
+                        .frame(height: h)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
             }
