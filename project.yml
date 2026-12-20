@@ -74,7 +74,7 @@ targets:
       base:
         PRODUCT_NAME: WorkloadMonitor
         PRODUCT_BUNDLE_IDENTIFIER: com.moradks.WorkloadMonitor
-        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
 
   # Large widgets (WidgetKit extension). Sandboxed, as WidgetKit requires.
   WorkloadWidgets:

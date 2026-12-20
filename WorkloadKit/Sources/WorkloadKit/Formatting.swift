@@ -73,5 +73,8 @@ public enum Format {
         return f.string(from: NSNumber(value: n)) ?? "\(n)"
     }
 
-    public static func watts(_ w: Double) -> String { "\(Int(w.rounded())) W" }
+    /// "21 W", "3.4 W", "0.4 W": an idle Apple silicon SoC draws well under a watt.
+    public static func watts(_ w: Double) -> String {
+        w >= 10 ? "\(Int(w.rounded())) W" : String(format: "%.1f W", max(w, 0))
+    }
 }

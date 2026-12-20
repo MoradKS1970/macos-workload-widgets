@@ -5,10 +5,14 @@ import WorkloadKit
 // layouts live. Sizes follow design/mockups/Large.dc.html.
 
 enum Palette {
-    static func color(_ bucket: Bucket) -> Color {
-        switch bucket {
-        case .user: return .blue
+    /// Colours for login accounts other than you and the harness, in order of UID.
+    static let others: [Color] = [.pink, .mint, .yellow, .brown, .teal]
+
+    static func color(_ user: UserGroup) -> Color {
+        switch user.kind {
+        case .console: return .blue
         case .harness: return .orange
+        case .other: return others[user.colorSlot % others.count]
         case .system: return Color(nsColor: .systemGray)
         }
     }
@@ -39,10 +43,23 @@ enum Palette {
     }
 }
 
-/// Bars stack from the bottom: system, then the console user, then the harness on top.
-let chartStackOrder: [Bucket] = [.harness, .user, .system]
-/// Legend order in the mockups: harness first.
-let legendOrder: [Bucket] = [.harness, .user, .system]
+extension UserGroup {
+    /// "Harness" for the harness account, "Sys" in tight legends, otherwise the person's name.
+    var label: String { kind == .harness ? "Harness" : name }
+    var shortLabel: String { kind == .system ? "Sys" : label }
+}
+
+extension WidgetSnapshot {
+    func color(forUser id: String) -> Color {
+        user(id).map(Palette.color) ?? Color(nsColor: .systemGray)
+    }
+
+    /// Users that show up in the current numbers or the visible history, in display order.
+    var chartUsers: [UserGroup] {
+        let historyIDs = Set(history.flatMap { $0.cpuByUser.values.keys })
+        return users.filter { historyIDs.contains($0.id) || cpu.byUser[$0] > 0 || memory.byUser[$0] > 0 }
+    }
+}
 
 struct Caption: View {
     let text: String
@@ -83,6 +100,7 @@ extension Text {
 /// A thin horizontal bar made of coloured segments, each a fraction (0...1) of the full width.
 struct SegmentBar: View {
     let segments: [(fraction: Double, color: Color)]
+    var height: CGFloat = 6
 
     var body: some View {
         GeometryReader { geo in
@@ -96,28 +114,30 @@ struct SegmentBar: View {
                 Spacer(minLength: 0)
             }
         }
-        .frame(height: 6)
+        .frame(height: height)
         .background(Palette.track)
-        .clipShape(RoundedRectangle(cornerRadius: 3))
+        .clipShape(RoundedRectangle(cornerRadius: height / 2))
     }
 }
 
 /// Stacked per-user CPU bars, one per history bin, oldest on the left. Missing bins stay empty.
+/// Stacked top to bottom in display order, so System sits at the bottom and the harness on top.
 struct CPUHistoryChart: View {
-    let bins: [CPUHistoryBin?]
+    let bins: [HistoryBin?]
+    let users: [UserGroup]
 
     var body: some View {
         GeometryReader { geo in
-            HStack(alignment: .bottom, spacing: 2) {
+            HStack(alignment: .bottom, spacing: bins.count > 20 ? 2 : 3) {
                 ForEach(Array(bins.enumerated()), id: \.offset) { _, bin in
                     VStack(spacing: 1) {
                         Spacer(minLength: 0)
                         if let bin {
-                            ForEach(chartStackOrder, id: \.self) { bucket in
-                                let h = geo.size.height * min(max(bin.byBucket[bucket], 0), 1)
+                            ForEach(users) { user in
+                                let h = geo.size.height * min(max(bin.cpuByUser[user], 0), 1)
                                 if h >= 0.5 {
                                     Rectangle()
-                                        .fill(Palette.color(bucket))
+                                        .fill(Palette.color(user))
                                         .frame(height: h)
                                 }
                             }
@@ -125,6 +145,45 @@ struct CPUHistoryChart: View {
                     }
                     .frame(maxWidth: .infinity)
                     .clipShape(UnevenRoundedRectangle(topLeadingRadius: 1.5, topTrailingRadius: 1.5))
+                }
+            }
+        }
+    }
+}
+
+/// Single-colour bars (memory, disk, network history), scaled to the largest value or `maxValue`.
+struct Sparkline: View {
+    let values: [Double?]
+    let color: Color
+    var maxValue: Double? = nil
+
+    var body: some View {
+        let top = max(maxValue ?? (values.compactMap { $0 }.max() ?? 0), 1e-9)
+        GeometryReader { geo in
+            HStack(alignment: .bottom, spacing: 2) {
+                ForEach(Array(values.enumerated()), id: \.offset) { _, v in
+                    let h = v.map { geo.size.height * min(max($0 / top, 0), 1) } ?? 0
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(color.opacity(v == nil ? 0 : 1))
+                        .frame(height: max(h, v == nil ? 0 : 1))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                }
+            }
+        }
+    }
+}
+
+/// Legend entries "● Harness 41  ● Morad 22 …".
+struct UserLegend: View {
+    let users: [UserGroup]
+    let values: UserValues
+
+    var body: some View {
+        HStack(spacing: 9) {
+            ForEach(users) { user in
+                HStack(spacing: 4) {
+                    Dot(color: Palette.color(user))
+                    Text("\(user.shortLabel) \(Format.percentNumber(values[user]))")
                 }
             }
         }
@@ -179,14 +238,19 @@ struct WidgetHeader: View {
 
 struct NoDataView: View {
     let title: String
+    var compact = false
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: compact ? 6 : 8) {
             Text(title).font(.system(size: 13, weight: .semibold))
             Spacer()
-            Image(systemName: "gauge.with.dots.needle.33percent").font(.system(size: 28)).foregroundStyle(.secondary)
-            Text("Waiting for data").font(.system(size: 15, weight: .semibold))
-            Text("Open Workload Monitor from the menu bar and install the collector. The widget updates once the app has written its first sample.")
-                .font(.system(size: 12))
+            Image(systemName: "gauge.with.dots.needle.33percent")
+                .font(.system(size: compact ? 22 : 28)).foregroundStyle(.secondary)
+            Text("Waiting for data").font(.system(size: compact ? 13 : 15, weight: .semibold))
+            Text(compact
+                 ? "Open Workload Monitor in the menu bar."
+                 : "Open Workload Monitor from the menu bar and install the collector. The widget updates once the app has written its first sample.")
+                .font(.system(size: compact ? 11 : 12))
                 .foregroundStyle(.secondary)
             Spacer()
         }

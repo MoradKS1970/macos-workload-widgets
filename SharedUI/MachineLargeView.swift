@@ -7,9 +7,7 @@ struct MachineLargeView: View {
     let snapshot: WidgetSnapshot
     var now: Date = Date()
 
-    private var historyBins: [CPUHistoryBin?] {
-        CPUHistory(bins: snapshot.cpuHistory).window(endingAt: snapshot.sampledAt)
-    }
+    private var users: [UserGroup] { snapshot.chartUsers }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,24 +31,28 @@ struct MachineLargeView: View {
                 Spacer()
                 Text(Format.percent(snapshot.cpu.total)).bigNumber(20)
             }
-            CPUHistoryChart(bins: historyBins)
+            CPUHistoryChart(bins: snapshot.historyWindow(), users: users)
                 .frame(minHeight: 28, maxHeight: 46)
-            HStack(spacing: 10) {
-                ForEach(legendOrder, id: \.self) { bucket in
-                    HStack(spacing: 4) {
-                        Dot(color: Palette.color(bucket))
-                        Text("\(snapshot.labels[bucket]) \(Format.percentNumber(snapshot.cpu.byBucket[bucket]))")
-                    }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 9) {
+                    UserLegend(users: users, values: snapshot.cpu.byUser)
+                    Spacer(minLength: 4)
+                    coreTypes
                 }
-                Spacer(minLength: 4)
-                if let p = snapshot.cpu.performance, let e = snapshot.cpu.efficiency {
-                    Text("P \(Format.percentNumber(p)) · E \(Format.percentNumber(e))")
-                }
+                UserLegend(users: users, values: snapshot.cpu.byUser)
+                UserLegend(users: Array(users.sorted { snapshot.cpu.byUser[$0] > snapshot.cpu.byUser[$1] }.prefix(3)),
+                           values: snapshot.cpu.byUser)
             }
             .font(.system(size: 11))
             .monospacedDigit()
             .foregroundStyle(.secondary)
             .lineLimit(1)
+        }
+    }
+
+    @ViewBuilder private var coreTypes: some View {
+        if let p = snapshot.cpu.performance, let e = snapshot.cpu.efficiency {
+            Text("P \(Format.percentNumber(p)) · E \(Format.percentNumber(e))")
         }
     }
 
@@ -67,7 +69,7 @@ struct MachineLargeView: View {
                 }
                 .font(.system(size: 12))
             }
-            SegmentBar(segments: legendOrder.map { (fraction: m.byBucket[$0] / total, color: Palette.color($0)) })
+            SegmentBar(segments: users.map { (fraction: m.byUser[$0] / total, color: Palette.color($0)) })
             HStack {
                 SubText("\(Format.memory(m.used).replacingOccurrences(of: " GB", with: "")) of \(Format.memoryTotal(m.total)) used")
                 Spacer()
@@ -119,7 +121,7 @@ struct MachineLargeView: View {
                 Text("Thermal \(snapshot.thermalState.rawValue)")
             }
             if let watts = snapshot.powerWatts {
-                Chip { Text(Format.watts(watts)).monospacedDigit() }
+                Chip { Text("Power \(Format.watts(watts))").monospacedDigit() }
             }
         }
     }

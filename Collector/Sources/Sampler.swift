@@ -66,7 +66,7 @@ final class Sampler {
             bootTime: SystemInfo.bootTime(),
             cpu: cpuStats,
             memory: memory.sample(),
-            disk: DiskStats(readBytesPerSecond: diskRates?.read ?? 0, writeBytesPerSecond: diskRates?.write ?? 0,
+            disk: DiskStats(volumeName: DiskSampler.volumeName, readBytesPerSecond: diskRates?.read ?? 0, writeBytesPerSecond: diskRates?.write ?? 0,
                             volumeTotal: DiskSampler.volumeTotal, volumeFree: DiskSampler.volumeFree(),
                             volumeAvailableForImportantUsage: DiskSampler.volumeAvailableForImportantUsage()),
             network: NetworkStats(receivedBytesPerSecond: netRates?.received ?? 0, sentBytesPerSecond: netRates?.sent ?? 0),

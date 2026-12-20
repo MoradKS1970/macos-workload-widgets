@@ -60,7 +60,7 @@ struct ActivityLargeView: View {
 
     private func row(_ p: TopProcess) -> some View {
         HStack(spacing: 7) {
-            Dot(color: Palette.color(p.bucket))
+            Dot(color: snapshot.color(forUser: p.userID))
             Text(p.name).lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 4)
             Text(Format.processCPU(p.cpu)).frame(width: 38, alignment: .trailing)

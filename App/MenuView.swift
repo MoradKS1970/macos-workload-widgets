@@ -9,7 +9,7 @@ struct MenuView: View {
     @State private var installError: String?
 
     enum Page: String, CaseIterable, Identifiable {
-        case machine = "Machine", activity = "Activity"
+        case machine = "Machine", activity = "Activity", users = "Users"
         var id: String { rawValue }
     }
 
@@ -26,6 +26,15 @@ struct MenuView: View {
                     switch page {
                     case .machine: MachineLargeView(snapshot: snapshot)
                     case .activity: ActivityLargeView(snapshot: snapshot)
+                    case .users:
+                        VStack(alignment: .leading, spacing: 14) {
+                            MediumByUserView(snapshot: snapshot)
+                                .frame(height: 150)
+                            Divider()
+                            MediumOverviewView(snapshot: snapshot)
+                                .frame(height: 140)
+                            Spacer(minLength: 0)
+                        }
                     }
                 } else {
                     NoDataView(title: "Workload Monitor")
@@ -33,7 +42,10 @@ struct MenuView: View {
             }
             .frame(width: 316, height: 330)
             .padding(14)
-            .background(.background, in: RoundedRectangle(cornerRadius: 16))
+            // An opaque card, composited on its own: on the translucent menu bar panel the user
+            // colours were otherwise blended with the desktop behind it and looked washed out.
+            .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 16))
+            .compositingGroup()
 
             status
 

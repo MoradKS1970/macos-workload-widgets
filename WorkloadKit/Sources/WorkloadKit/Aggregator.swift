@@ -1,34 +1,43 @@
 import Foundation
 
-/// Turns a raw collector sample into per-bucket numbers, harness counters and a top-process list.
+/// Turns a raw collector sample into per-user numbers, harness counters and a top-process list.
 public struct Aggregator: Sendable {
-    public var classifier: BucketClassifier
+    public var classifier: UserClassifier
     public var rules: HarnessRules
     public var topProcessCount: Int
 
-    public init(classifier: BucketClassifier, rules: HarnessRules = .default, topProcessCount: Int = 7) {
+    public init(classifier: UserClassifier, rules: HarnessRules = .default, topProcessCount: Int = 7) {
         self.classifier = classifier
         self.rules = rules
         self.topProcessCount = topProcessCount
     }
 
-    /// Per-bucket CPU as a share of the whole machine (0...1), scaled so it adds up to the tick-based
+    /// Login accounts in the sample; every other UID belongs to `UserGroup.system`.
+    public func groups(_ sample: RawSample) -> [UInt32: UserGroup] {
+        classifier.groups(for: sample.processes)
+    }
+
+    static func groupID(_ uid: UInt32, _ groups: [UInt32: UserGroup]) -> String {
+        groups[uid]?.id ?? UserGroup.systemID
+    }
+
+    /// Per-user CPU as a share of the whole machine (0...1), scaled so it adds up to the tick-based
     /// total. Summing per-process time misses processes that exited during the interval, and the
     /// tick counters are the better whole-machine number, so the process sums only provide the split.
-    public func cpuByBucket(_ sample: RawSample) -> BucketValues {
-        var cores = BucketValues.zero
+    public func cpuByUser(_ sample: RawSample, groups: [UInt32: UserGroup]) -> UserValues {
+        var cores = UserValues()
         for p in sample.processes {
-            cores[classifier.bucket(for: p.uid)] += p.cpu
+            cores[Self.groupID(p.uid, groups)] += p.cpu
         }
         let total = min(max(sample.cpu.total, 0), 1)
-        if cores.sum <= 0 { return BucketValues(system: total) }
+        if cores.sum <= 0 { return UserValues([UserGroup.systemID: total]) }
         return cores.scaled(toSum: total)
     }
 
-    public func memoryByBucket(_ sample: RawSample) -> BucketValues {
-        var bytes = BucketValues.zero
+    public func memoryByUser(_ sample: RawSample, groups: [UInt32: UserGroup]) -> UserValues {
+        var bytes = UserValues()
         for p in sample.processes {
-            bytes[classifier.bucket(for: p.uid)] += Double(p.memory)
+            bytes[Self.groupID(p.uid, groups)] += Double(p.memory)
         }
         // Footprints overlap (shared memory) and include compressed pages, so the sum can exceed
         // "Memory Used". Never show more than that.
@@ -36,18 +45,33 @@ public struct Aggregator: Sendable {
         return bytes.sum > used ? bytes.scaled(toSum: used) : bytes
     }
 
-    public func summarize(_ sample: RawSample, history: [CPUHistoryBin], hostName: String,
-                          labels: BucketLabels) -> WidgetSnapshot {
-        let cpuSplit = cpuByBucket(sample)
-        var diskIO = BucketValues.zero
-        var processCounts = BucketValues.zero
+    /// One history point for `CPUHistory.add`.
+    public func historyPoint(_ sample: RawSample, groups: [UInt32: UserGroup]) -> HistoryBin {
+        HistoryBin(start: sample.timestamp, cpuByUser: cpuByUser(sample, groups: groups),
+                   memoryUsed: Double(sample.memory.used),
+                   diskBytesPerSecond: sample.disk.readBytesPerSecond + sample.disk.writeBytesPerSecond,
+                   receivedBytesPerSecond: sample.network.receivedBytesPerSecond,
+                   sentBytesPerSecond: sample.network.sentBytesPerSecond)
+    }
+
+    /// - Parameter knownUsers: groups seen earlier, so users that only appear in the history keep
+    ///   their name and colour.
+    public func summarize(_ sample: RawSample, groups: [UInt32: UserGroup], history: [HistoryBin],
+                          knownUsers: [String: UserGroup] = [:], hostName: String) -> WidgetSnapshot {
+        var diskIO = UserValues()
+        var processCounts = UserValues()
         var threads = 0
         for p in sample.processes {
-            let b = classifier.bucket(for: p.uid)
-            diskIO[b] += p.diskReadBytesPerSecond + p.diskWriteBytesPerSecond
-            processCounts[b] += 1
+            let id = Self.groupID(p.uid, groups)
+            diskIO[id] += p.diskReadBytesPerSecond + p.diskWriteBytesPerSecond
+            processCounts[id] += 1
             threads += Int(p.threads)
         }
+
+        var users: [String: UserGroup] = [UserGroup.systemID: .system]
+        let historyIDs = Set(history.flatMap { $0.cpuByUser.values.keys })
+        for id in historyIDs { if let g = knownUsers[id] { users[id] = g } }
+        for g in groups.values { users[g.id] = g }
 
         let available = sample.disk.volumeAvailableForImportantUsage ?? sample.disk.volumeFree
         let purgeable = available > sample.disk.volumeFree ? available - sample.disk.volumeFree : 0
@@ -56,28 +80,30 @@ public struct Aggregator: Sendable {
             sampledAt: sample.timestamp,
             hostName: hostName,
             bootTime: sample.bootTime,
-            labels: labels,
-            cpu: CPUSummary(total: min(max(sample.cpu.total, 0), 1), byBucket: cpuSplit,
-                            performance: sample.cpu.performance, efficiency: sample.cpu.efficiency),
-            cpuHistory: history,
+            users: users.values.sorted(by: UserGroup.displayOrder),
+            cpu: CPUSummary(total: min(max(sample.cpu.total, 0), 1), byUser: cpuByUser(sample, groups: groups),
+                            performance: sample.cpu.performance, efficiency: sample.cpu.efficiency,
+                            logicalCores: sample.cpu.logicalCores),
+            history: history,
             memory: MemorySummary(total: sample.memory.total, used: sample.memory.used,
-                                  byBucket: memoryByBucket(sample), compressed: sample.memory.compressed,
+                                  byUser: memoryByUser(sample, groups: groups), compressed: sample.memory.compressed,
                                   swapUsed: sample.memory.swapUsed, pressure: sample.memory.pressure),
-            disk: DiskSummary(readBytesPerSecond: sample.disk.readBytesPerSecond,
+            disk: DiskSummary(volumeName: sample.disk.volumeName,
+                              readBytesPerSecond: sample.disk.readBytesPerSecond,
                               writeBytesPerSecond: sample.disk.writeBytesPerSecond,
-                              ioByBucket: diskIO, total: sample.disk.volumeTotal, free: sample.disk.volumeFree,
+                              ioByUser: diskIO, total: sample.disk.volumeTotal, free: sample.disk.volumeFree,
                               purgeable: purgeable),
             network: sample.network,
             gpuUtilization: sample.gpuUtilization,
             thermalState: sample.thermalState,
             powerWatts: sample.powerWatts,
-            activity: activity(sample, processCounts: processCounts, threads: threads)
+            activity: activity(sample, groups: groups, processCounts: processCounts, threads: threads)
         )
     }
 
-    func activity(_ sample: RawSample, processCounts: BucketValues, threads: Int) -> ActivitySummary {
+    func activity(_ sample: RawSample, groups: [UInt32: UserGroup], processCounts: UserValues, threads: Int) -> ActivitySummary {
         let byPID = Dictionary(sample.processes.map { ($0.pid, $0) }, uniquingKeysWith: { a, _ in a })
-        let harness = sample.processes.filter { classifier.bucket(for: $0.uid) == .harness }
+        let harness = sample.processes.filter { groups[$0.uid]?.kind == .harness }
 
         let agents = Self.outermost(harness.filter { HarnessRules.matches($0, rules.agentPatterns) },
                                     byPID: byPID, patterns: rules.agentPatterns)
@@ -89,7 +115,7 @@ public struct Aggregator: Sendable {
             .sorted { $0.cpu != $1.cpu ? $0.cpu > $1.cpu : $0.memory > $1.memory }
             .prefix(topProcessCount)
             .map { p in
-                TopProcess(pid: p.pid, name: Self.friendlyName(p), bucket: classifier.bucket(for: p.uid),
+                TopProcess(pid: p.pid, name: Self.friendlyName(p), userID: Self.groupID(p.uid, groups),
                            cpu: p.cpu, memory: p.memory)
             }
 
@@ -101,7 +127,7 @@ public struct Aggregator: Sendable {
             topProcesses: Array(top),
             processCount: sample.processes.count,
             threadCount: threads,
-            processCountByBucket: processCounts,
+            processCountByUser: processCounts,
             loadAverage: sample.loadAverage
         )
     }

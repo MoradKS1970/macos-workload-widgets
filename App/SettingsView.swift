@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var builds = ""
     @State private var vms = ""
     @State private var message: String?
+    private let accounts = Monitor.loginAccounts().filter { $0.uid != getuid() }
 
     var body: some View {
         Form {
@@ -47,14 +48,34 @@ struct SettingsView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
-            Section("Users") {
-                Text("Blue is you (\(Monitor.consoleUserLabel())). Orange is every other login account, such as the headless harness user. Grey is root, system service accounts and the kernel. Processes started with sudo count as System.")
+            Section {
+                Picker("Harness account", selection: $monitor.harnessUserName) {
+                    Text("Automatic").tag("")
+                    ForEach(accounts, id: \.uid) { account in
+                        Text("\(account.fullName) (\(account.name))").tag(account.name)
+                    }
+                }
+                if monitor.harnessUserName.isEmpty {
+                    LabeledContent("Detected", value: detectedNames)
+                    Button("Forget detected accounts") { monitor.resetDetectedHarness() }
+                }
+            } header: {
+                Text("Users")
+            } footer: {
+                Text("Each login account gets its own colour: blue is you (\(Monitor.consoleUserLabel())), orange is the harness, other accounts such as a guest get pink, mint, yellow…, and grey is System (root, service accounts and the kernel). Automatic picks any other account that runs an agent process. Processes started with sudo count as System.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
         .formStyle(.grouped)
         .frame(width: 480)
         .onAppear { load(monitor.rules) }
+    }
+
+    private var detectedNames: String {
+        let names = monitor.detectedHarnessUIDs.sorted().map { uid in
+            accounts.first { $0.uid == uid }?.name ?? "uid \(uid)"
+        }
+        return names.isEmpty ? "none yet" : names.joined(separator: ", ")
     }
 
     private func load(_ rules: HarnessRules) {

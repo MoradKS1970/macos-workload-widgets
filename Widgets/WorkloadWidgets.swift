@@ -5,8 +5,18 @@ import WorkloadKit
 @main
 struct WorkloadWidgetsBundle: WidgetBundle {
     var body: some Widget {
+        // Large
         MachineWidget()
         ActivityWidget()
+        // Medium
+        OverviewWidget()
+        ByUserWidget()
+        // Small
+        CPUWidget()
+        MemoryWidget()
+        DiskWidget()
+        NetworkWidget()
+        WhoWidget()
     }
 }
 
@@ -36,61 +46,140 @@ struct SnapshotProvider: TimelineProvider {
     }
 }
 
-struct MachineWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: WorkloadConstants.machineWidgetKind, provider: SnapshotProvider()) { entry in
-            WidgetContainer {
-                if let snapshot = entry.snapshot {
-                    MachineLargeView(snapshot: snapshot, now: entry.date)
-                } else {
-                    NoDataView(title: "Workload")
-                }
+/// Mockup padding instead of the system content margins, to fit the layouts.
+struct WidgetContainer<Content: View>: View {
+    var horizontalPadding: CGFloat = 16
+    var verticalPadding: CGFloat = 14
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        content
+            .padding(.horizontal, horizontalPadding)
+            .padding(.vertical, verticalPadding)
+            .containerBackground(.background, for: .widget)
+    }
+}
+
+/// One static widget kind: a family, a title for the gallery, and a view of the snapshot.
+private func snapshotConfiguration<V: View>(
+    kind: String, name: String, description: String, family: WidgetFamily,
+    @ViewBuilder content: @escaping (WidgetSnapshot, Date) -> V
+) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: SnapshotProvider()) { entry in
+        WidgetContainer(horizontalPadding: family == .systemSmall ? 14 : 16) {
+            if let snapshot = entry.snapshot {
+                content(snapshot, entry.date)
+            } else {
+                NoDataView(title: name, compact: family == .systemSmall)
             }
         }
-        .configurationDisplayName("Workload")
-        .description("CPU history by user, memory, disk, network, GPU, thermal state and power.")
-        .supportedFamilies([.systemLarge])
-        .contentMarginsDisabled()
+    }
+    .configurationDisplayName(name)
+    .description(description)
+    .supportedFamilies([family])
+    .contentMarginsDisabled()
+}
+
+// MARK: - Large
+
+struct MachineWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: WorkloadConstants.machineWidgetKind, name: "Workload",
+                              description: "CPU history by user, memory, disk, network, GPU, thermal state and power.",
+                              family: .systemLarge) { MachineLargeView(snapshot: $0, now: $1) }
     }
 }
 
 struct ActivityWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: WorkloadConstants.activityWidgetKind, provider: SnapshotProvider()) { entry in
-            WidgetContainer {
-                if let snapshot = entry.snapshot {
-                    ActivityLargeView(snapshot: snapshot, now: entry.date)
-                } else {
-                    NoDataView(title: "Activity")
-                }
-            }
-        }
-        .configurationDisplayName("Activity")
-        .description("Agent sessions, running builds and VMs of the harness user, and the busiest processes.")
-        .supportedFamilies([.systemLarge])
-        .contentMarginsDisabled()
+        snapshotConfiguration(kind: WorkloadConstants.activityWidgetKind, name: "Activity",
+                              description: "Agent sessions, running builds and VMs of the harness user, and the busiest processes.",
+                              family: .systemLarge) { ActivityLargeView(snapshot: $0, now: $1) }
     }
 }
 
-/// Mockup padding (14 × 16) instead of the system content margins, to fit the layout.
-struct WidgetContainer<Content: View>: View {
-    @ViewBuilder let content: Content
-    var body: some View {
-        content
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-            .containerBackground(.background, for: .widget)
+// MARK: - Medium
+
+struct OverviewWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadOverviewMedium", name: "Load overview",
+                              description: "CPU, memory, disk and network at a glance, with 15 minutes of history.",
+                              family: .systemMedium) { MediumOverviewView(snapshot: $0, now: $1) }
     }
 }
 
-#Preview("Workload", as: .systemLarge) {
-    MachineWidget()
-} timeline: {
+struct ByUserWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadByUserMedium", name: "By user",
+                              description: "CPU, memory, disk I/O and processes for each user.",
+                              family: .systemMedium) { snapshot, _ in MediumByUserView(snapshot: snapshot) }
+    }
+}
+
+// MARK: - Small
+
+struct CPUWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadCPUSmall", name: "CPU",
+                              description: "CPU load split by user.",
+                              family: .systemSmall) { snapshot, _ in SmallCPUView(snapshot: snapshot) }
+    }
+}
+
+struct MemoryWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadMemorySmall", name: "Memory",
+                              description: "Memory used, split by user, with pressure, compression and swap.",
+                              family: .systemSmall) { snapshot, _ in SmallMemoryView(snapshot: snapshot) }
+    }
+}
+
+struct DiskWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadDiskSmall", name: "Disk",
+                              description: "Free space, and disk activity split by user.",
+                              family: .systemSmall) { snapshot, _ in SmallDiskView(snapshot: snapshot) }
+    }
+}
+
+struct NetworkWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadNetworkSmall", name: "Network",
+                              description: "Download and upload speed with 15 minutes of history.",
+                              family: .systemSmall) { snapshot, _ in SmallNetworkView(snapshot: snapshot) }
+    }
+}
+
+struct WhoWidget: Widget {
+    var body: some WidgetConfiguration {
+        snapshotConfiguration(kind: "WorkloadWhoSmall", name: "Who’s busy",
+                              description: "The users using the most CPU right now.",
+                              family: .systemSmall) { snapshot, _ in SmallWhoView(snapshot: snapshot) }
+    }
+}
+
+// MARK: - Previews
+
+#Preview("Workload", as: .systemLarge) { MachineWidget() } timeline: {
+    SnapshotEntry(date: Date(), snapshot: SampleData.snapshot(withGuest: true))
+}
+
+#Preview("Activity", as: .systemLarge) { ActivityWidget() } timeline: {
     SnapshotEntry(date: Date(), snapshot: SampleData.snapshot())
 }
 
-#Preview("Activity", as: .systemLarge) {
-    ActivityWidget()
-} timeline: {
+#Preview("Overview", as: .systemMedium) { OverviewWidget() } timeline: {
+    SnapshotEntry(date: Date(), snapshot: SampleData.snapshot())
+}
+
+#Preview("By user", as: .systemMedium) { ByUserWidget() } timeline: {
+    SnapshotEntry(date: Date(), snapshot: SampleData.snapshot(withGuest: true))
+}
+
+#Preview("CPU", as: .systemSmall) { CPUWidget() } timeline: {
+    SnapshotEntry(date: Date(), snapshot: SampleData.snapshot(withGuest: true))
+}
+
+#Preview("Who", as: .systemSmall) { WhoWidget() } timeline: {
     SnapshotEntry(date: Date(), snapshot: SampleData.snapshot())
 }

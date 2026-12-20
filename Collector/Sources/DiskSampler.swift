@@ -13,6 +13,12 @@ final class DiskSampler {
         return FileManager.default.fileExists(atPath: data.path) ? data : URL(fileURLWithPath: "/")
     }()
 
+    /// "Macintosh HD" (the system volume's name; the data volume is called "… - Data").
+    static let volumeName: String? = {
+        let v = try? URL(fileURLWithPath: "/").resourceValues(forKeys: [.volumeLocalizedNameKey])
+        return v?.volumeLocalizedName
+    }()
+
     static let volumeTotal: UInt64 = {
         let v = try? volumeURL.resourceValues(forKeys: [.volumeTotalCapacityKey])
         return UInt64(max(v?.volumeTotalCapacity ?? 0, 0))

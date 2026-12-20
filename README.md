@@ -2,7 +2,7 @@
 
 macOS desktop widgets (WidgetKit) showing CPU, memory, disk and network load on a Mac mini, broken down by user session: the console user, the headless agent-harness user, and system.
 
-Status: **v1 in progress**: the two large widgets (Workload and Activity), the menu bar host app and the root collector. Small and medium widgets come next.
+Status: **in progress**: large, medium and small widgets, the menu bar host app and the root collector. The per-user widgets (Sessions, Pinned user) come next.
 
 - [docs/building.md](docs/building.md): build, install, signing without a paid developer account, troubleshooting
 - [docs/metrics-proposal.md](docs/metrics-proposal.md): what to monitor, priorities, and how each metric is read on macOS
@@ -27,9 +27,9 @@ Config/                  signing settings
 WorkloadKit/             shared Swift package: model, per-user aggregation, history, formatting (+ tests)
 Collector/               root LaunchDaemon: samplers, XPC service, launchd plist
 App/                     menu bar host app: XPC client, history, App Group snapshot, SMAppService
-SharedUI/                SwiftUI layouts of the large widgets, used by the widgets and the popover
+SharedUI/                SwiftUI layouts of the widgets, used by the widgets and the popover
 Widgets/                 WidgetKit extension
-scripts/                 bundle verification, manual collector install for development
+scripts/                 bundle verification, manual collector install, app icon generator
 ```
 
 Architecture: a root LaunchDaemon collector samples on demand (per-process usage summed by UID), a menu bar host app reads it over XPC every 2 s and writes snapshots with a rolling history to an App Group, and WidgetKit widgets render them.

@@ -1,6 +1,14 @@
 # Building and running on the Mac mini
 
-Version 1 has the two **large** widgets: *Workload* (whole machine, 15 minutes of CPU history stacked by user) and *Activity* (harness counters and top processes). Small and medium widgets come next.
+Widgets (all from the approved mockups):
+
+| Size | Widgets |
+|---|---|
+| Large | *Workload* (whole machine, 15 minutes of CPU history stacked by user), *Activity* (harness counters and top processes) |
+| Medium | *Load overview* (CPU, memory, disk, network with sparklines), *By user* (CPU / memory / disk / processes per user) |
+| Small | *CPU* (ring split by user), *Memory*, *Disk*, *Network* (15-minute sparkline), *Who's busy* |
+
+The per-user designs (Sessions, Pinned user) come next.
 
 ## What gets built
 
@@ -40,7 +48,7 @@ Or `make project` and open `WorkloadWidgets.xcodeproj` in Xcode, scheme *Workloa
 Then:
 
 1. Click the gauge in the menu bar > **Install collector…**. macOS asks for approval: System Settings > General > Login Items & Extensions > allow *WorkloadMonitor* in the background (admin password). Within a few seconds the popover shows live numbers.
-2. Right-click the desktop > Edit Widgets > search "Workload" > add **Workload** and **Activity** (large).
+2. Right-click the desktop > Edit Widgets > search "Workload" and add the ones you want (large, medium and small).
 3. Optional: Settings… > *Open Workload Monitor at login*, so the widgets keep getting data after a restart.
 
 Install from `/Applications`: `SMAppService` remembers where the app was when you registered the collector. If you move or rebuild into a different place, uninstall the collector in Settings and install it again.
@@ -70,9 +78,9 @@ What will need the paid account later:
 
 ## Notes on the numbers
 
-- Per-user attribution is by UID: blue = the user running the menu bar app, orange = every other login account (the harness), grey = root, `_` service accounts and the kernel. Processes the harness starts with `sudo` count as System.
+- Per-user attribution is by UID, one colour per login account: blue = you (the user running the menu bar app), orange = the harness account (picked in Settings > Users, or detected automatically as another account running an agent process), pink / mint / yellow / brown / teal = any other account such as a guest, grey = System (root, `_` service accounts and the kernel). Processes started with `sudo` count as System.
 - Per-user CPU is the per-process CPU time summed by user, scaled so the three parts add up to the whole-machine figure from the CPU tick counters.
 - Per-user memory is the summed physical footprint, capped at "Memory Used" (App + Wired + Compressed, as in Activity Monitor).
 - Network counts physical `en*` interfaces only, so VPN tunnels and VM bridges are not double-counted. Per-user network is a later phase.
-- Power is CPU + GPU + ANE power from `powermetrics`, read every 10 s; it is not wall power.
+- Power is CPU + GPU + ANE power from `powermetrics`, read every 10 s; it is not wall power. An idle Mac mini SoC draws well under a watt, so it shows one decimal below 10 W.
 - Activity counters (Settings > Activity counters): agent sessions and builds count harness-user process trees matching the configured names (outermost process only); container VMs count Virtualization.framework, QEMU, vfkit and krunkit processes of any user.

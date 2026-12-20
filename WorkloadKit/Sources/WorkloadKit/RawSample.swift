@@ -90,6 +90,8 @@ public enum MemoryPressure: String, Codable, Sendable {
 }
 
 public struct DiskStats: Codable, Sendable, Equatable {
+    /// Name of the data volume, e.g. "Macintosh HD".
+    public var volumeName: String?
     public var readBytesPerSecond: Double
     public var writeBytesPerSecond: Double
     public var volumeTotal: UInt64
@@ -97,8 +99,9 @@ public struct DiskStats: Codable, Sendable, Equatable {
     /// Free space including purgeable files (what macOS offers for "important" writes).
     public var volumeAvailableForImportantUsage: UInt64?
 
-    public init(readBytesPerSecond: Double, writeBytesPerSecond: Double, volumeTotal: UInt64, volumeFree: UInt64,
-                volumeAvailableForImportantUsage: UInt64?) {
+    public init(volumeName: String? = nil, readBytesPerSecond: Double, writeBytesPerSecond: Double, volumeTotal: UInt64,
+                volumeFree: UInt64, volumeAvailableForImportantUsage: UInt64?) {
+        self.volumeName = volumeName
         self.readBytesPerSecond = readBytesPerSecond
         self.writeBytesPerSecond = writeBytesPerSecond
         self.volumeTotal = volumeTotal
