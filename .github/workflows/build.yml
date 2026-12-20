@@ -47,6 +47,10 @@ jobs:
           grep -q 'BUILD SUCCEEDED' build/xcodebuild.log
       - name: Check bundle layout
         run: scripts/verify-bundle.sh build/DerivedData/Build/Products/Debug/WorkloadMonitor.app --unsigned
+      - name: Show failing build steps
+        if: failure()
+        run: |
+          grep -n -A30 -E '^(CompileAssetCatalog|CompileSwift|Ld |CodeSign)' build/xcodebuild.log | grep -v -E '^\S*-\s+(export|cd) ' | grep -i -B2 -A12 -E 'error|warning|fail' | head -150 || true
       - name: Upload build log
         if: failure()
         uses: actions/upload-artifact@v4
